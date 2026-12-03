@@ -103,7 +103,10 @@ a.category-badge > span.badge:hover {
 }
 
 /* Mãozinha do mouse ao passar por cima do botão */
-.btt-link {
+/* Mãozinha do mouse também nos links Update e Remove da sacola */
+.btt-link,
+.update-link,
+.remove-item {
     cursor: pointer;
 }
 

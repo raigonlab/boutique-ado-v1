@@ -59,9 +59,47 @@
                                     <td class="py-3">
                                         <p class="my-0">${{ item.product.price }}</p>
                                     </td>
-                                    {# Coluna 4: quantidade #}
+                                    {# Coluna 4: quantidade (NOVO: agora dá para mudar aqui mesmo) #}
                                     <td class="py-3 w-25">
-                                        <p class="my-0">{{ item.quantity }}</p>
+                                        {# Formulário para ATUALIZAR a quantidade (o action entra na próxima lição) #}
+                                        <form class="form update-form" method="POST" action="">
+                                            {% csrf_token %}
+                                            <div class="form-group">
+                                                <div class="input-group">
+                                                    {# Botão "menos" #}
+                                                    <div class="input-group-prepend">
+                                                        <button class="decrement-qty btn btn-sm btn-black rounded-0"
+                                                            data-item_id="{{ item.item_id }}" id="decrement-qty_{{ item.item_id }}">
+                                                            <span>
+                                                                <i class="fas fa-minus fa-sm"></i>
+                                                            </span>
+                                                        </button>
+                                                    </div>
+                                                    {# Campo com a quantidade atual do item #}
+                                                    <input class="form-control form-control-sm qty_input" type="number"
+                                                        name="quantity" value="{{ item.quantity }}" min="1" max="99"
+                                                        data-item_id="{{ item.item_id }}"
+                                                        id="id_qty_{{ item.item_id }}">
+                                                    {# Botão "mais" #}
+                                                    <div class="input-group-append">
+                                                        <button class="increment-qty btn btn-sm btn-black rounded-0"
+                                                            data-item_id="{{ item.item_id }}" id="increment-qty_{{ item.item_id }}">
+                                                            <span>
+                                                                <i class="fas fa-plus fa-sm"></i>
+                                                            </span>
+                                                        </button>
+                                                    </div>
+                                                    {# Se o produto tem tamanho, envia o tamanho escondido junto #}
+                                                    {% if item.product.has_sizes %}
+                                                        <input type="hidden" name="product_size" value="{{ item.size }}">
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </form>
+                                        {# Links "Update" (azul) e "Remove" (vermelho, à direita) #}
+                                        {# data-size = guarda o tamanho para o JavaScript usar ao remover #}
+                                        <a class="update-link text-info"><small>Update</small></a>
+                                        <a class="remove-item text-danger float-right" id="remove_{{ item.item_id }}" data-size="{{ item.size }}"><small>Remove</small></a>
                                     </td>
                                     {# Coluna 5: subtotal (por enquanto mostra só o preço; será corrigido depois) #}
                                     <td class="py-3">
@@ -117,4 +155,38 @@
             </div>
         </div>
     </div>
+{% endblock %}
+
+{# (NOVO) JavaScript da sacola #}
+{% block postloadjs %}
+{{ block.super }}
+{# Reaproveita o script dos botões + e - que criamos para a página do produto #}
+{% include 'products/includes/quantity_input_script.html' %}
+<script type="text/javascript">
+
+    // Clique em "Update": envia o formulário que está logo ANTES do link (.prev)
+    $('.update-link').click(function(e) {
+        var form = $(this).prev('.update-form');
+        form.submit();
+    })
+
+    // Clique em "Remove": avisa o servidor para tirar o item e recarrega a página
+    $('.remove-item').click(function(e) {
+        // Token de segurança (o mesmo do {% csrf_token %} dos formulários)
+        var csrfToken = "{{ csrf_token }}";
+        // O id do link é "remove_5": corta no "remove_" e fica só o 5
+        var itemId = $(this).attr('id').split('remove_')[1];
+        // Tamanho guardado no data-size
+        var size = $(this).data('size');
+        // Endereço da view que remove (criada na próxima lição)
+        var url = `/bag/remove/${itemId}/`;
+        var data = {'csrfmiddlewaretoken': csrfToken, 'size': size};
+        // $.post = envia os dados "por trás", sem sair da página...
+        $.post(url, data)
+         // ...e quando terminar (done), recarrega a página
+         .done(function() {
+             location.reload();
+         });
+    })
+</script>
 {% endblock %}
