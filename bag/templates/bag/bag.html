@@ -1,0 +1,46 @@
+{# Herda o esqueleto do base.html #}
+{% extends "base.html" %}
+{% load static %}
+
+{# Espaço vazio no topo para o conteúdo não ficar atrás do header fixo #}
+{% block page_header %}
+    <div class="container header-container">
+        <div class="row">
+            <div class="col"></div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block content %}
+    {# Fundo branco cobrindo a imagem de fundo da home #}
+    <div class="overlay"></div>
+    <div class="container mb-2">
+        {# Título "Shopping Bag" entre duas linhas #}
+        <div class="row">
+            <div class="col">
+                <hr>
+                <h2 class="logo-font mb-4">Shopping Bag</h2>
+                <hr>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col">
+                {# bag_items vem do context processor (bag/contexts.py) #}
+                {% if bag_items %}
+                    {# Se tem itens: aqui vai entrar a tabela da sacola (próximas lições) #}
+                    <div class="table-responsive rounded"></div>
+                {% else %}
+                    {# Se a sacola está vazia: aviso + botão para voltar às compras #}
+                    <p class="lead mb-5">Your bag is empty.</p>
+                    <a href="{% url 'products' %}" class="btn btn-outline-black rounded-0 btn-lg">
+                        <span class="icon">
+                            <i class="fas fa-chevron-left"></i>
+                        </span>
+                        <span class="text-uppercase">Keep Shopping</span>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}
