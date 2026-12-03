@@ -39,7 +39,5 @@ def add_to_bag(request, item_id):
 
     # Guarde a sacola atualizada de volta na sessão
     request.session['bag'] = bag
-    # Mostra a sacola no terminal do runserver (só para testar)
-    print(request.session['bag'])
     # Volte para a página de onde veio
     return redirect(redirect_url)

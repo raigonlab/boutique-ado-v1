@@ -2,6 +2,10 @@
 from decimal import Decimal
 # settings = acesso às configurações do projeto (settings.py)
 from django.conf import settings
+# (NOVO) get_object_or_404 = busca UM item no banco; se não existir, erro 404
+from django.shortcuts import get_object_or_404
+# (NOVO) O modelo Product, para buscar os dados de cada produto da sacola
+from products.models import Product
 
 
 # CONTEXT PROCESSOR: uma função que roda em TODAS as páginas.
@@ -13,6 +17,24 @@ def bag_contents(request):
     bag_items = []      # lista dos itens da sacola (por enquanto vazia)
     total = 0           # soma dos preços dos itens
     product_count = 0   # quantos produtos tem na sacola
+
+    # (NOVO) Pegue a sacola guardada na sessão. Ex: {'5': 2, '12': 1}
+    bag = request.session.get('bag', {})
+
+    # (NOVO) Para cada par (id do produto, quantidade) da sacola...
+    for item_id, quantity in bag.items():
+        # ...busque o produto no banco...
+        product = get_object_or_404(Product, pk=item_id)
+        # ...some ao total: quantidade x preço...
+        total += quantity * product.price
+        # ...conte os itens...
+        product_count += quantity
+        # ...e coloque na lista um "pacotinho" com tudo que o HTML precisa
+        bag_items.append({
+            'item_id': item_id,
+            'quantity': quantity,
+            'product': product,
+        })
 
     # Se o total for MENOR que o valor para frete grátis (50)...
     if total < settings.FREE_DELIVERY_THRESHOLD:

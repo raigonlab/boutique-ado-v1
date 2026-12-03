@@ -28,8 +28,80 @@
             <div class="col">
                 {# bag_items vem do context processor (bag/contexts.py) #}
                 {% if bag_items %}
-                    {# Se tem itens: aqui vai entrar a tabela da sacola (próximas lições) #}
-                    <div class="table-responsive rounded"></div>
+                    {# Se tem itens: tabela da sacola. table-responsive = rola de lado no celular #}
+                    <div class="table-responsive rounded">
+                        <table class="table table-sm table-borderless">
+                            {# Cabeçalho da tabela (thead): os nomes das colunas #}
+                            <thead class="text-black">
+                                <tr>
+                                    <th scope="col">Product Info</th>
+                                    <th scope="col"></th>
+                                    <th scope="col">Price</th>
+                                    <th scope="col">Qty</th>
+                                    <th scope="col">Subtotal</th>
+                                </tr>
+                            </thead>
+                            {# Uma linha (tr) para cada item da sacola #}
+                            {% for item in bag_items %}
+                                <tr>
+                                    {# Coluna 1: foto do produto #}
+                                    <td class="p-3 w-25">
+                                        <img class="img-fluid rounded" src="{{ item.product.image.url }}">
+                                    </td>
+                                    {# Coluna 2: nome e código (SKU). |upper = em MAIÚSCULAS #}
+                                    <td class="py-3">
+                                        <p class="my-0"><strong>{{ item.product.name }}</strong></p>
+                                        <p class="my-0 small text-muted">SKU: {{ item.product.sku|upper }}</p>
+                                    </td>
+                                    {# Coluna 3: preço unitário #}
+                                    <td class="py-3">
+                                        <p class="my-0">${{ item.product.price }}</p>
+                                    </td>
+                                    {# Coluna 4: quantidade #}
+                                    <td class="py-3 w-25">
+                                        <p class="my-0">{{ item.quantity }}</p>
+                                    </td>
+                                    {# Coluna 5: subtotal (por enquanto mostra só o preço; será corrigido depois) #}
+                                    <td class="py-3">
+                                        <p class="my-0">${{ item.product.price }}</p>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                            {# Linha dos totais. colspan="5" = ocupa as 5 colunas #}
+                            <tr>
+                                <td colspan="5" class="pt-5 text-right">
+                                    {# |floatformat:2 = sempre 2 casas decimais (ex: 10.00) #}
+                                    <h6><strong>Bag Total: ${{ total|floatformat:2 }}</strong></h6>
+                                    <h6>Delivery: ${{ delivery|floatformat:2 }}</h6>
+                                    <h4 class="mt-4"><strong>Grand Total: ${{ grand_total|floatformat:2 }}</strong></h4>
+                                    {# Se ainda falta valor para o frete grátis, avisa em vermelho #}
+                                    {% if free_delivery_delta > 0 %}
+                                        <p class="mb-1 text-danger">
+                                            You could get free delivery by spending just <strong>${{ free_delivery_delta }}</strong> more!
+                                        </p>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {# Linha dos botões #}
+                            <tr>
+                                <td colspan="5" class="text-right">
+                                    <a href="{% url 'products' %}" class="btn btn-outline-black rounded-0 btn-lg">
+                                        <span class="icon">
+                                            <i class="fas fa-chevron-left"></i>
+                                        </span>
+                                        <span class="text-uppercase">Keep Shopping</span>
+                                    </a>
+                                    {# Checkout: o link entra quando criarmos o app checkout #}
+                                    <a href="" class="btn btn-black rounded-0 btn-lg">
+                                        <span class="text-uppercase">Secure Checkout</span>
+                                        <span class="icon">
+                                            <i class="fas fa-lock"></i>
+                                        </span>
+                                    </a>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
                 {% else %}
                     {# Se a sacola está vazia: aviso + botão para voltar às compras #}
                     <p class="lead mb-5">Your bag is empty.</p>
