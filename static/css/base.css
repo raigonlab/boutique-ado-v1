@@ -38,6 +38,20 @@ body {
     color: white;
 }
 
+/* Botão com fundo branco e borda preta (ex: "Keep Shopping") */
+.btn-outline-black {
+    background: white;
+    color: black !important; /* !important = vence a cor padrão dos links <a> */
+    border: 1px solid black;
+}
+/* Ao passar o mouse / clicar: inverte as cores */
+.btn-outline-black:hover,
+.btn-outline-black:active,
+.btn-outline-black:focus {
+    background: black;
+    color: white !important;
+}
+
 .shop-now-button:hover,
 .shop-now-button:active,
 .shop-now-button:focus,
