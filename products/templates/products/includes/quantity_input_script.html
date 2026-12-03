@@ -1,0 +1,49 @@
+<script type="text/javascript">
+    // FUNÇÃO: liga/desliga os botões + e - para a quantidade ficar entre 1 e 99
+    function handleEnableDisable(itemId) {
+        // Lê o número que está no campo. parseInt = transforma texto em número inteiro
+        var currentValue = parseInt($(`#id_qty_${itemId}`).val());
+        // "menos" desligado se o valor for menor que 2 (não deixa chegar a 0)
+        var minusDisabled = currentValue < 2;
+        // "mais" desligado se o valor for maior que 98 (não deixa passar de 99)
+        var plusDisabled = currentValue > 98;
+        // .prop('disabled', true/false) = desliga ou liga o botão
+        $(`#decrement-qty_${itemId}`).prop('disabled', minusDisabled);
+        $(`#increment-qty_${itemId}`).prop('disabled', plusDisabled);
+    }
+
+    // Quando a página carrega: confere os botões de TODOS os campos de quantidade
+    var allQtyInputs = $('.qty_input');
+    for (var i = 0; i < allQtyInputs.length; i++) {
+        var itemId = $(allQtyInputs[i]).data('item_id');
+        handleEnableDisable(itemId);
+    }
+
+    // Toda vez que alguém DIGITA no campo, confere os botões de novo
+    $('.qty_input').change(function() {
+        var itemId = $(this).data('item_id');
+        handleEnableDisable(itemId);
+    });
+
+    // Clique no "+": soma 1
+    $('.increment-qty').click(function(e) {
+        // preventDefault = impede o botão de ENVIAR o formulário (comportamento padrão)
+        e.preventDefault();
+        // Acha o campo de quantidade mais perto deste botão
+        var closestInput = $(this).closest('.input-group').find('.qty_input')[0];
+        var currentValue = parseInt($(closestInput).val());
+        $(closestInput).val(currentValue + 1);
+        var itemId = $(this).data('item_id');
+        handleEnableDisable(itemId);
+    });
+
+    // Clique no "-": diminui 1
+    $('.decrement-qty').click(function(e) {
+        e.preventDefault();
+        var closestInput = $(this).closest('.input-group').find('.qty_input')[0];
+        var currentValue = parseInt($(closestInput).val());
+        $(closestInput).val(currentValue - 1);
+        var itemId = $(this).data('item_id');
+        handleEnableDisable(itemId);
+    });
+</script>
