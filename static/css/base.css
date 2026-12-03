@@ -110,6 +110,26 @@ a.category-badge > span.badge:hover {
     cursor: pointer;
 }
 
+/* ------------------------------- bootstrap toasts */
+
+/* Caixa dos toasts: fixa no canto superior direito, por cima de TUDO (z-index enorme) */
+.message-container {
+    position: fixed;
+    top: 72px;
+    right: 15px;
+    z-index: 99999999999;
+}
+
+/* visible = deixa a setinha aparecer para fora da caixa do toast */
+.custom-toast {
+    overflow: visible;
+}
+
+/* Faixa colorida fina (2px) no topo do toast */
+.toast-capper {
+    height: 2px;
+}
+
 /* -------------------------------- Media Queries */
 
 /* Slightly larger container on xl screens */
