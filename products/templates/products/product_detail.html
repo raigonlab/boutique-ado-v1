@@ -55,6 +55,23 @@
                         {# csrf_token = "senha" de segurança obrigatória em todo formulário POST no Django #}
                         {% csrf_token %}
                         <div class="form-row">
+                            {# (NOVO) with = cria um "apelido" curto: s = product.has_sizes #}
+                            {% with product.has_sizes as s %}
+                            {# Se o produto tem tamanhos, mostra a caixa de escolha de tamanho #}
+                            {% if s %}
+                                <div class="col-12">
+                                    <p><strong>Size:</strong></p>
+                                    {# name="product_size" = como a view vai ler o tamanho escolhido #}
+                                    <select class="form-control rounded-0 w-50" name="product_size" id='id_product_size'>
+                                        <option value="xs">XS</option>
+                                        <option value="s">S</option>
+                                        {# selected = já vem marcado o M #}
+                                        <option value="m" selected>M</option>
+                                        <option value="l">L</option>
+                                        <option value="xl">XL</option>
+                                    </select>
+                                </div>
+                            {% endif %}
                             <div class="col-12">
                                 <p class="mt-3"><strong>Quantity:</strong></p>
                                 <div class="form-group w-50">
@@ -64,7 +81,8 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-12">
+                            {# Se tem tamanho: largura toda + margem. Se não: coluna normal #}
+                            <div class="col{% if s %}-12 mt-2{% endif %}">
                                 {# Botão para voltar à lista de produtos #}
                                 <a href="{% url 'products' %}" class="btn btn-outline-black rounded-0 mt-5">
                                     <span class="icon">
@@ -77,6 +95,8 @@
                             </div>
                             {# Campo escondido: guarda o endereço atual, para a view saber para onde voltar #}
                             <input type="hidden" name="redirect_url" value="{{ request.path }}">
+                            {# Fim do apelido "s" #}
+                            {% endwith %}
                         </div>
                     </form>
                 </div>
