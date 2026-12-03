@@ -12,8 +12,57 @@
             <span aria-hidden="true">&times;</span>
         </button>
     </div>
-    {# Corpo: o texto da mensagem que veio da view (messages.success, messages.error...) #}
     <div class="toast-body bg-white">
-        {{ message }}
+        {# O texto da mensagem que veio da view #}
+        <div class="row">
+            <div class="col">
+                {{ message }}
+                <hr class="mt-1 mb-3">
+            </div>
+        </div>
+        {# (NOVO) Se tem algo na sacola, mostra um RESUMO da sacola dentro do toast #}
+        {# grand_total, product_count, bag_items... vêm do context processor (bag/contexts.py) #}
+        {% if grand_total %}
+            <p class="logo-font bg-white text-black py-1">Your Bag ({{ product_count }})</p>
+            {# Caixa com altura fixa e barra de rolagem, para listas grandes #}
+            <div class="bag-notification-wrapper">
+                {% for item in bag_items %}
+                    <div class="row">
+                        {# Foto pequena (3 de 12 colunas) #}
+                        <div class="col-3 my-1">
+                            <img class="w-100" src="{{ item.product.image.url }}">
+                        </div>
+                        {# Nome, tamanho e quantidade (9 de 12 colunas) #}
+                        <div class="col-9">
+                            <p class="my-0"><strong>{{ item.product.name }}</strong></p>
+                            <p class="my-0 small">Size: {% if item.product.has_sizes %}{{ item.size|upper }}{% else %}N/A{% endif %}</p>
+                            <p class="my-0 small text-muted">Qty: {{ item.quantity }}</p>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="row">
+                <div class="col">
+                    {# Total. Se ainda não tem frete grátis, avisa "(Exc. delivery)" = sem o frete #}
+                    <strong><p class="mt-3 mb-1 text-black">
+                        Total{% if free_delivery_delta > 0 %} (Exc. delivery){% endif %}:
+                        <span class="float-right">${{ total|floatformat:2 }}</span>
+                    </p></strong>
+                    {# Faixa amarela: quanto falta para o frete grátis #}
+                    {% if free_delivery_delta > 0 %}
+                        <p class="mb-0 p-2 bg-warning shadow-sm text-black text-center">
+                            Spend <strong>${{ free_delivery_delta }}</strong> more to get free next day delivery!
+                        </p>
+                    {% endif %}
+                    {# Botão para ir à sacola #}
+                    <a href="{% url 'view_bag' %}" class="btn btn-black btn-block rounded-0">
+                        <span class="text-uppercase">Go To Secure Checkout</span>
+                        <span class="icon">
+                            <i class="fas fa-lock"></i>
+                        </span>
+                    </a>
+                </div>
+            </div>
+        {% endif %}
     </div>
 </div>
