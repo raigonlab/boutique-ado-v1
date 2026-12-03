@@ -78,6 +78,21 @@ a.category-badge > span.badge:hover {
     background: #212529 !important;
     color: #fff !important;
 }
+
+/* Botão "voltar ao topo": quadrado de 42px, fixo no canto inferior direito */
+.btt-button {
+    height: 42px;
+    width: 42px;
+    position: fixed;   /* não se mexe quando rola a página */
+    bottom: 10px;      /* 10px de distância do fundo */
+    right: 10px;       /* 10px de distância da direita */
+}
+
+/* Mãozinha do mouse ao passar por cima do botão */
+.btt-link {
+    cursor: pointer;
+}
+
 /* -------------------------------- Media Queries */
 
 /* Slightly larger container on xl screens */

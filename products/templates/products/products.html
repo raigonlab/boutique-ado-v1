@@ -150,4 +150,51 @@
             </div>
         </div>
     </div>
+    {# (NOVO) Botão "voltar ao topo" (btt = back to top), fixo no canto inferior direito #}
+    <div class="btt-button shadow-sm rounded-0 border border-black">
+        <a class="btt-link d-flex h-100">
+            <i class="fas fa-arrow-up text-black mx-auto my-auto"></i>
+        </a>
+    </div>
+{% endblock %}
+
+{# (NOVO) JavaScript desta página. Fica no bloco postloadjs = carrega DEPOIS da página #}
+{% block postloadjs %}
+    {# block.super = mantém o JS que já existe no base.html e adiciona o nosso #}
+    {{ block.super }}
+
+    <script type="text/javascript">
+        // Quando clicar no botão de seta, rola a página até o topo (posição 0,0)
+        $('.btt-link').click(function(e) {
+            window.scrollTo(0, 0)
+        })
+    </script>
+
+    <script type="text/javascript">
+        // Quando a opção da caixa "Sort by..." MUDAR...
+        $('#sort-selector').change(function() {
+            var selector = $(this);                      // a caixa
+            var currentUrl = new URL(window.location);   // o endereço atual da página
+            var selectedVal = selector.val();            // a opção escolhida, ex: "price_asc"
+
+            if (selectedVal != "reset") {
+                // Corta no "_":  "price_asc"  ->  sort = "price", direction = "asc"
+                var sort = selectedVal.split("_")[0];
+                var direction = selectedVal.split("_")[1];
+
+                // Coloca (ou troca) ?sort=...&direction=... no endereço,
+                // mantendo o que já estava lá (ex: a categoria ou a busca)
+                currentUrl.searchParams.set("sort", sort);
+                currentUrl.searchParams.set("direction", direction);
+
+                // Vai para o novo endereço (recarrega a página já ordenada)
+                window.location.replace(currentUrl);
+            } else {
+                // Escolheu "Sort by..." = tira a ordenação do endereço
+                currentUrl.searchParams.delete("sort");
+                currentUrl.searchParams.delete("direction");
+                window.location.replace(currentUrl);
+            }
+        })
+    </script>
 {% endblock %}
