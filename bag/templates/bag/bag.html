@@ -1,6 +1,8 @@
 {# Herda o esqueleto do base.html #}
 {% extends "base.html" %}
 {% load static %}
+{# (NOVO) Carrega nossos filtros personalizados (bag/templatetags/bag_tools.py) #}
+{% load bag_tools %}
 
 {# Espaço vazio no topo para o conteúdo não ficar atrás do header fixo #}
 {% block page_header %}
@@ -97,13 +99,13 @@
                                             </div>
                                         </form>
                                         {# Links "Update" (azul) e "Remove" (vermelho, à direita) #}
-                                        {# data-size = guarda o tamanho para o JavaScript usar ao remover #}
+                                        {# data-product_size = guarda o tamanho para o JavaScript usar ao remover #}
                                         <a class="update-link text-info"><small>Update</small></a>
-                                        <a class="remove-item text-danger float-right" id="remove_{{ item.item_id }}" data-size="{{ item.size }}"><small>Remove</small></a>
+                                        <a class="remove-item text-danger float-right" id="remove_{{ item.item_id }}" data-product_size="{{ item.size }}"><small>Remove</small></a>
                                     </td>
-                                    {# Coluna 5: subtotal (por enquanto mostra só o preço; será corrigido depois) #}
+                                    {# Coluna 5: subtotal = preço x quantidade (usando o filtro calc_subtotal) #}
                                     <td class="py-3">
-                                        <p class="my-0">${{ item.product.price }}</p>
+                                        <p class="my-0">${{ item.product.price | calc_subtotal:item.quantity }}</p>
                                     </td>
                                 </tr>
                             {% endfor %}
@@ -176,11 +178,11 @@
         var csrfToken = "{{ csrf_token }}";
         // O id do link é "remove_5": corta no "remove_" e fica só o 5
         var itemId = $(this).attr('id').split('remove_')[1];
-        // Tamanho guardado no data-size
-        var size = $(this).data('size');
-        // Endereço da view que remove (criada na próxima lição)
+        // Tamanho guardado no data-product_size
+        var size = $(this).data('product_size');
+        // Endereço da view que remove (remove_from_bag)
         var url = `/bag/remove/${itemId}/`;
-        var data = {'csrfmiddlewaretoken': csrfToken, 'size': size};
+        var data = {'csrfmiddlewaretoken': csrfToken, 'product_size': size};
         // $.post = envia os dados "por trás", sem sair da página...
         $.post(url, data)
          // ...e quando terminar (done), recarrega a página
