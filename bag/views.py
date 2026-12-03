@@ -13,7 +13,7 @@ def view_bag(request):
     return render(request, 'bag/bag.html')
 
 
-# (NOVO) Adiciona um produto à sacola.
+# Adiciona um produto à sacola.
 # item_id = número do produto, que vem no endereço (/bag/add/5/)
 def add_to_bag(request, item_id):
     """ Add a quantity of the specified product to the shopping bag """
@@ -24,18 +24,41 @@ def add_to_bag(request, item_id):
     # Para onde voltar depois (a própria página do produto)
     redirect_url = request.POST.get('redirect_url')
 
+    # (NOVO) Tamanho escolhido. Começa vazio (None);
+    # só existe se o produto tem tamanhos (a caixa "Size" estava no formulário)
+    size = None
+    if 'product_size' in request.POST:
+        size = request.POST['product_size']
+
     # SESSÃO = uma "memória" que o Django guarda para cada visitante
     # entre uma página e outra. Pegue a sacola da sessão;
     # se ainda não existir, comece com um dicionário vazio {}
-    # Formato da sacola: { 'id_do_produto': quantidade }  ex: {'5': 2}
     bag = request.session.get('bag', {})
 
-    # Se o produto JÁ está na sacola, soma a quantidade...
-    if item_id in list(bag.keys()):
-        bag[item_id] += quantity
-    # ...senão, coloca ele com a quantidade escolhida
+    # (NOVO) PRODUTO COM TAMANHO
+    # Formato: {'5': {'items_by_size': {'m': 1, 'l': 2}}}
+    if size:
+        # O produto já está na sacola?
+        if item_id in list(bag.keys()):
+            # E esse TAMANHO já está? Soma a quantidade
+            if size in bag[item_id]['items_by_size'].keys():
+                bag[item_id]['items_by_size'][size] += quantity
+            # Tamanho novo para esse produto? Adiciona o tamanho
+            else:
+                bag[item_id]['items_by_size'][size] = quantity
+        # Produto novo na sacola: cria o "pacote" com o tamanho
+        else:
+            bag[item_id] = {'items_by_size': {size: quantity}}
+
+    # PRODUTO SEM TAMANHO (como antes)
+    # Formato: {'12': 2}
     else:
-        bag[item_id] = quantity
+        # Se o produto JÁ está na sacola, soma a quantidade...
+        if item_id in list(bag.keys()):
+            bag[item_id] += quantity
+        # ...senão, coloca ele com a quantidade escolhida
+        else:
+            bag[item_id] = quantity
 
     # Guarde a sacola atualizada de volta na sessão
     request.session['bag'] = bag
