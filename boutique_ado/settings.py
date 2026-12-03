@@ -46,6 +46,10 @@ INSTALLED_APPS = [
     'products',
     'bag',
     'checkout',
+
+    # Other
+    # (NOVO) crispy_forms = deixa os formulários bonitos com Bootstrap automaticamente
+    'crispy_forms',
 ]
 
 MIDDLEWARE = [
@@ -59,6 +63,9 @@ MIDDLEWARE = [
 ]
 
 ROOT_URLCONF = 'boutique_ado.urls'
+
+# (NOVO) Crispy forms vai gerar o HTML no estilo do Bootstrap 4
+CRISPY_TEMPLATE_PACK = 'bootstrap4'
 
 TEMPLATES = [
     {
@@ -76,6 +83,12 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 # Deixa o conteúdo da sacola disponível em TODAS as páginas
                 'bag.contexts.bag_contents',
+            ],
+            # (NOVO) builtins = tags que ficam disponíveis em TODOS os templates,
+            # sem precisar escrever {% load crispy_forms_tags %} em cada um
+            'builtins': [
+                'crispy_forms.templatetags.crispy_forms_tags',
+                'crispy_forms.templatetags.crispy_forms_field',
             ],
         },
     },

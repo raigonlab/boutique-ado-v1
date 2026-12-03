@@ -26,4 +26,6 @@ urlpatterns = [
     path('products/', include('products.urls')),
     # Tudo que começar com /bag/ vai para o urls.py do app bag
     path('bag/', include('bag.urls')),
+    # Tudo que começar com /checkout/ vai para o urls.py do app checkout
+    path('checkout/', include('checkout.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

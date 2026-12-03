@@ -1,0 +1,38 @@
+{# Herda o esqueleto do base.html #}
+{% extends "base.html" %}
+{% load static %}
+
+{# CSS só desta página (checkout/static/checkout/css/checkout.css) #}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'checkout/css/checkout.css' %}">
+{% endblock %}
+
+{# Espaço vazio no topo para o conteúdo não ficar atrás do header fixo #}
+{% block page_header %}
+    <div class="container header-container">
+        <div class="row">
+            <div class="col"></div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block content %}
+    {# Fundo branco cobrindo a imagem de fundo da home #}
+    <div class="overlay"></div>
+    <div class="container">
+        <div class="row">
+            <div class="col">
+                <hr>
+                <h2 class="logo-font mb-4">Shopping Bag</h2>
+                <hr>
+            </div>
+        </div>
+
+        <div class="row">
+            {# Metade da tela no computador: aqui vai entrar o formulário (próxima lição) #}
+            <div class="col-12 col-lg-6">
+                <p class="text-muted">Please fill out the form below to complete your order</p>
+            </div>
+        </div>
+    </div>
+{% endblock %}
