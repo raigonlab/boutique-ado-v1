@@ -1,5 +1,7 @@
 # render = monta a página / redirect = manda o visitante para outro endereço
-from django.shortcuts import render, redirect
+# (NOVO) reverse = transforma o apelido da URL ('view_bag') no endereço ('/bag/')
+# (NOVO) HttpResponse = uma resposta "crua", só com um código de status (200 = ok, 500 = erro)
+from django.shortcuts import render, redirect, reverse, HttpResponse
 
 # Create your views here.
 
@@ -64,3 +66,69 @@ def add_to_bag(request, item_id):
     request.session['bag'] = bag
     # Volte para a página de onde veio
     return redirect(redirect_url)
+
+
+# (NOVO) Muda a quantidade de um item da sacola (botão "Update")
+def adjust_bag(request, item_id):
+    """ Adjust the quantity of the specified product to the specified amount """
+
+    # Nova quantidade digitada na sacola
+    quantity = int(request.POST.get('quantity'))
+    # Tamanho (se o produto tiver)
+    size = None
+    if 'product_size' in request.POST:
+        size = request.POST['product_size']
+    bag = request.session.get('bag', {})
+
+    # PRODUTO COM TAMANHO
+    if size:
+        if quantity > 0:
+            # Troca a quantidade daquele tamanho pela nova (não soma: SUBSTITUI)
+            bag[item_id]['items_by_size'][size] = quantity
+        else:
+            # Quantidade 0 = apaga aquele tamanho (del = apagar)
+            del bag[item_id]['items_by_size'][size]
+            # Se o produto ficou sem nenhum tamanho, tira o produto inteiro
+            if not bag[item_id]['items_by_size']:
+                bag.pop(item_id)
+    # PRODUTO SEM TAMANHO
+    else:
+        if quantity > 0:
+            bag[item_id] = quantity
+        else:
+            # .pop = tira o item do dicionário
+            bag.pop(item_id)
+
+    request.session['bag'] = bag
+    # Volta para a página da sacola
+    return redirect(reverse('view_bag'))
+
+
+# (NOVO) Tira um item da sacola (link "Remove").
+# É chamada pelo JavaScript ($.post), por isso responde só com um código de status
+def remove_from_bag(request, item_id):
+    """ Remove the item from the shopping bag """
+
+    # try / except = "tente fazer isso; se der QUALQUER erro, faça aquilo"
+    try:
+        size = None
+        if 'product_size' in request.POST:
+            size = request.POST['product_size']
+        bag = request.session.get('bag', {})
+
+        if size:
+            # Apaga só aquele tamanho...
+            del bag[item_id]['items_by_size'][size]
+            # ...e se não sobrou nenhum, tira o produto
+            if not bag[item_id]['items_by_size']:
+                bag.pop(item_id)
+        else:
+            bag.pop(item_id)
+
+        request.session['bag'] = bag
+        # 200 = "deu certo" -> o JavaScript recarrega a página
+        return HttpResponse(status=200)
+
+    except Exception as e:
+        # 500 = "deu erro no servidor"
+        return HttpResponse(status=500)

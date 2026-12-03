@@ -61,8 +61,8 @@
                                     </td>
                                     {# Coluna 4: quantidade (NOVO: agora dá para mudar aqui mesmo) #}
                                     <td class="py-3 w-25">
-                                        {# Formulário para ATUALIZAR a quantidade (o action entra na próxima lição) #}
-                                        <form class="form update-form" method="POST" action="">
+                                        {# Formulário para ATUALIZAR a quantidade: envia para a view adjust_bag deste item #}
+                                        <form class="form update-form" method="POST" action="{% url 'adjust_bag' item.item_id %}">
                                             {% csrf_token %}
                                             <div class="form-group">
                                                 <div class="input-group">
