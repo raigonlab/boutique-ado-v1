@@ -1,11 +1,12 @@
 # render = monta a página / redirect = manda o visitante para outro endereço
-# (NOVO) reverse = transforma o apelido da URL ('view_bag') no endereço ('/bag/')
-# (NOVO) HttpResponse = uma resposta "crua", só com um código de status (200 = ok, 500 = erro)
-from django.shortcuts import render, redirect, reverse, HttpResponse
-# (NOVO) messages = as mensagens que viram toasts na tela
+# reverse = transforma o apelido da URL ('view_bag') no endereço ('/bag/')
+# HttpResponse = uma resposta "crua", só com um código de status (200 = ok, 500 = erro)
+# (NOVO) get_object_or_404 = busca UM item no banco; se não existir, erro 404
+from django.shortcuts import render, redirect, reverse, HttpResponse, get_object_or_404
+# messages = as mensagens que viram toasts na tela
 from django.contrib import messages
 
-# (NOVO) O modelo Product, para mostrar o NOME do produto na mensagem
+# O modelo Product, para mostrar o NOME do produto nas mensagens
 from products.models import Product
 
 # Create your views here.
@@ -25,8 +26,9 @@ def view_bag(request):
 def add_to_bag(request, item_id):
     """ Add a quantity of the specified product to the shopping bag """
 
-    # (NOVO) Busca o produto no banco (para usar o nome dele na mensagem)
-    product = Product.objects.get(pk=item_id)
+    # Busca o produto no banco (para usar o nome dele nas mensagens).
+    # (NOVO) get_object_or_404: se o produto não existir, mostra 404 em vez de quebrar
+    product = get_object_or_404(Product, pk=item_id)
 
     # request.POST = dados enviados pelo formulário (method="POST")
     # Quantidade escolhida. int() transforma o texto "2" no número 2
@@ -34,7 +36,7 @@ def add_to_bag(request, item_id):
     # Para onde voltar depois (a própria página do produto)
     redirect_url = request.POST.get('redirect_url')
 
-    # (NOVO) Tamanho escolhido. Começa vazio (None);
+    # Tamanho escolhido. Começa vazio (None);
     # só existe se o produto tem tamanhos (a caixa "Size" estava no formulário)
     size = None
     if 'product_size' in request.POST:
@@ -45,7 +47,7 @@ def add_to_bag(request, item_id):
     # se ainda não existir, comece com um dicionário vazio {}
     bag = request.session.get('bag', {})
 
-    # (NOVO) PRODUTO COM TAMANHO
+    # PRODUTO COM TAMANHO
     # Formato: {'5': {'items_by_size': {'m': 1, 'l': 2}}}
     if size:
         # O produto já está na sacola?
@@ -53,23 +55,28 @@ def add_to_bag(request, item_id):
             # E esse TAMANHO já está? Soma a quantidade
             if size in bag[item_id]['items_by_size'].keys():
                 bag[item_id]['items_by_size'][size] += quantity
+                # (NOVO) .upper() = deixa em MAIÚSCULAS (m -> M)
+                messages.success(request, f'Updated size {size.upper()} {product.name} quantity to {bag[item_id]["items_by_size"][size]}')
             # Tamanho novo para esse produto? Adiciona o tamanho
             else:
                 bag[item_id]['items_by_size'][size] = quantity
+                messages.success(request, f'Added size {size.upper()} {product.name} to your bag')
         # Produto novo na sacola: cria o "pacote" com o tamanho
         else:
             bag[item_id] = {'items_by_size': {size: quantity}}
+            messages.success(request, f'Added size {size.upper()} {product.name} to your bag')
 
-    # PRODUTO SEM TAMANHO (como antes)
+    # PRODUTO SEM TAMANHO
     # Formato: {'12': 2}
     else:
         # Se o produto JÁ está na sacola, soma a quantidade...
         if item_id in list(bag.keys()):
             bag[item_id] += quantity
+            messages.success(request, f'Updated {product.name} quantity to {bag[item_id]}')
         # ...senão, coloca ele com a quantidade escolhida
         else:
             bag[item_id] = quantity
-            # (NOVO) Mensagem verde de sucesso. f'...' = texto com variáveis dentro de {}
+            # Mensagem verde de sucesso. f'...' = texto com variáveis dentro de {}
             messages.success(request, f'Added {product.name} to your bag')
 
     # Guarde a sacola atualizada de volta na sessão
@@ -78,9 +85,12 @@ def add_to_bag(request, item_id):
     return redirect(redirect_url)
 
 
-# (NOVO) Muda a quantidade de um item da sacola (botão "Update")
+# Muda a quantidade de um item da sacola (botão "Update")
 def adjust_bag(request, item_id):
     """ Adjust the quantity of the specified product to the specified amount """
+
+    # (NOVO) Produto, para usar o nome nas mensagens
+    product = get_object_or_404(Product, pk=item_id)
 
     # Nova quantidade digitada na sacola
     quantity = int(request.POST.get('quantity'))
@@ -95,29 +105,36 @@ def adjust_bag(request, item_id):
         if quantity > 0:
             # Troca a quantidade daquele tamanho pela nova (não soma: SUBSTITUI)
             bag[item_id]['items_by_size'][size] = quantity
+            messages.success(request, f'Updated size {size.upper()} {product.name} quantity to {bag[item_id]["items_by_size"][size]}')
         else:
             # Quantidade 0 = apaga aquele tamanho (del = apagar)
             del bag[item_id]['items_by_size'][size]
             # Se o produto ficou sem nenhum tamanho, tira o produto inteiro
             if not bag[item_id]['items_by_size']:
                 bag.pop(item_id)
+            messages.success(request, f'Removed size {size.upper()} {product.name} from your bag')
     # PRODUTO SEM TAMANHO
     else:
         if quantity > 0:
             bag[item_id] = quantity
+            messages.success(request, f'Updated {product.name} quantity to {bag[item_id]}')
         else:
             # .pop = tira o item do dicionário
             bag.pop(item_id)
+            messages.success(request, f'Removed {product.name} from your bag')
 
     request.session['bag'] = bag
     # Volta para a página da sacola
     return redirect(reverse('view_bag'))
 
 
-# (NOVO) Tira um item da sacola (link "Remove").
+# Tira um item da sacola (link "Remove").
 # É chamada pelo JavaScript ($.post), por isso responde só com um código de status
 def remove_from_bag(request, item_id):
     """ Remove the item from the shopping bag """
+
+    # (NOVO) Produto, para usar o nome nas mensagens
+    product = get_object_or_404(Product, pk=item_id)
 
     # try / except = "tente fazer isso; se der QUALQUER erro, faça aquilo"
     try:
@@ -132,13 +149,18 @@ def remove_from_bag(request, item_id):
             # ...e se não sobrou nenhum, tira o produto
             if not bag[item_id]['items_by_size']:
                 bag.pop(item_id)
+            messages.success(request, f'Removed size {size.upper()} {product.name} from your bag')
         else:
             bag.pop(item_id)
+            messages.success(request, f'Removed {product.name} from your bag')
 
         request.session['bag'] = bag
         # 200 = "deu certo" -> o JavaScript recarrega a página
         return HttpResponse(status=200)
 
+    # "e" = o erro que aconteceu
     except Exception as e:
+        # (NOVO) Toast vermelho com o erro
+        messages.error(request, f'Error removing item: {e}')
         # 500 = "deu erro no servidor"
         return HttpResponse(status=500)
