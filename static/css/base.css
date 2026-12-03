@@ -72,6 +72,12 @@ body {
     background: white; /* cor branca */
     z-index: -1;       /* fica ATRÁS de todo o resto (camada mais baixa) */
 }
+
+/* Etiqueta de categoria: ao passar o mouse, fica com fundo escuro e letra branca */
+a.category-badge > span.badge:hover {
+    background: #212529 !important;
+    color: #fff !important;
+}
 /* -------------------------------- Media Queries */
 
 /* Slightly larger container on xl screens */
