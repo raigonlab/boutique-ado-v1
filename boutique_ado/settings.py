@@ -80,6 +80,10 @@ TEMPLATES = [
     },
 ]
 
+# (NOVO) Guarda as mensagens (toasts) na SESSÃO, para não perderem
+# quando o visitante é redirecionado de uma página para outra
+MESSAGE_STORAGE = 'django.contrib.messages.storage.session.SessionStorage'
+
 AUTHENTICATION_BACKENDS = [
     # Needed to login by username in Django admin, regardless of `allauth`
     'django.contrib.auth.backends.ModelBackend',

@@ -108,9 +108,12 @@
           </div>
       </header>
 
+    {# (NOVO) Se a view mandou alguma mensagem (messages.success, etc.), mostra como toast #}
     {% if messages %}
         <div class="message-container">
-
+            {% for message in messages %}
+                {% include 'includes/toasts/toast_success.html' %}
+            {% endfor %}
         </div>
     {% endif %}
 
@@ -121,6 +124,10 @@
     {% endblock %}
 
     {% block postloadjs %}
+    {# (NOVO) Faz os toasts do Bootstrap aparecerem na tela #}
+    <script type="text/javascript">
+        $('.toast').toast('show');
+    </script>
     {% endblock %}
 
   </body>

@@ -1,0 +1,19 @@
+{# TOAST = a "notificação" que aparece no canto da tela. Este é o de: Warning #}
+{# data-autohide="false" = não some sozinho; o usuário fecha no X #}
+<div class="toast custom-toast rounded-0 border-top 0" data-autohide="false">
+    {# Setinha colorida apontando para cima (para o ícone da sacola) #}
+    <div class="arrow-up arrow-warning"></div>
+    {# Faixa fina colorida no topo da notificação #}
+    <div class="w-100 toast-capper bg-warning"></div>
+    {# Cabeçalho: título + botão X para fechar (data-dismiss="toast") #}
+    <div class="toast-header bg-white text-dark">
+        <strong class="mr-auto">Warning!</strong>
+        <button type="button" class="ml-2 mb-1 close text-dark" data-dismiss="toast" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    {# Corpo: o texto da mensagem que veio da view (messages.success, messages.error...) #}
+    <div class="toast-body bg-white">
+        {{ message }}
+    </div>
+</div>

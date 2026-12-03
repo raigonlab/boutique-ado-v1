@@ -2,6 +2,11 @@
 # (NOVO) reverse = transforma o apelido da URL ('view_bag') no endereço ('/bag/')
 # (NOVO) HttpResponse = uma resposta "crua", só com um código de status (200 = ok, 500 = erro)
 from django.shortcuts import render, redirect, reverse, HttpResponse
+# (NOVO) messages = as mensagens que viram toasts na tela
+from django.contrib import messages
+
+# (NOVO) O modelo Product, para mostrar o NOME do produto na mensagem
+from products.models import Product
 
 # Create your views here.
 
@@ -19,6 +24,9 @@ def view_bag(request):
 # item_id = número do produto, que vem no endereço (/bag/add/5/)
 def add_to_bag(request, item_id):
     """ Add a quantity of the specified product to the shopping bag """
+
+    # (NOVO) Busca o produto no banco (para usar o nome dele na mensagem)
+    product = Product.objects.get(pk=item_id)
 
     # request.POST = dados enviados pelo formulário (method="POST")
     # Quantidade escolhida. int() transforma o texto "2" no número 2
@@ -61,6 +69,8 @@ def add_to_bag(request, item_id):
         # ...senão, coloca ele com a quantidade escolhida
         else:
             bag[item_id] = quantity
+            # (NOVO) Mensagem verde de sucesso. f'...' = texto com variáveis dentro de {}
+            messages.success(request, f'Added {product.name} to your bag')
 
     # Guarde a sacola atualizada de volta na sessão
     request.session['bag'] = bag
