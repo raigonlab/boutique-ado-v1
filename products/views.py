@@ -45,6 +45,12 @@ def all_products(request):
             # Guarde uma cópia original em "sort" (usada no fim, em current_sorting)
             sort = sortkey
 
+
+            # (NOVO) Se for ordenar por CATEGORIA, ordene pelo NOME da categoria
+            # (category__name), e não pelo número (id) dela
+            if sortkey == 'category':
+                sortkey = 'category__name'
+
             # Se for ordenar por NOME...
             if sortkey == 'name':
                 # ...ordene por uma versão em minúsculas do nome
