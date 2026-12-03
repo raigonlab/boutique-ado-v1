@@ -81,6 +81,8 @@ TEMPLATES = [
                 'django.template.context_processors.request',  # required by allauth
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                # (NOVO) Deixa {{ MEDIA_URL }} disponível nos templates (ex: noimage.png)
+                'django.template.context_processors.media',
                 # Deixa o conteúdo da sacola disponível em TODAS as páginas
                 'bag.contexts.bag_contents',
             ],
